@@ -50,8 +50,12 @@ jobs:
           git push
 
       - name: Trigger COPR webhook
-        if: steps.latest.outputs.changed == 'true' && secrets.COPR_WEBHOOK_URL != ''
+        if: steps.latest.outputs.changed == 'true'
         env:
           COPR_WEBHOOK_URL: ${{ secrets.COPR_WEBHOOK_URL }}
         run: |
-          curl -fsSL -X POST "$COPR_WEBHOOK_URL"
+          if [ -n "$COPR_WEBHOOK_URL" ]; then
+            curl -fsSL -X POST "$COPR_WEBHOOK_URL"
+          else
+            echo "COPR_WEBHOOK_URL secret is not set; skipping webhook trigger."
+          fi
