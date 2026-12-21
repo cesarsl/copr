@@ -1,0 +1,57 @@
+name: Update Heroic Games Launcher
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check latest upstream release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(curl -fsSL https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest | jq -r '.tag_name')
+          VERSION="${TAG#v}"
+          CURRENT=$(awk '/^Version:/ {print $2}' heroic-games-launcher-bin.spec)
+          echo "latest=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
+          if [ "$VERSION" != "$CURRENT" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Update spec file
+        if: steps.latest.outputs.changed == 'true'
+        run: |
+          VERSION="${{ steps.latest.outputs.latest }}"
+          DATE=$(LC_ALL=C date "+%a %b %d %Y")
+          sed -i "s/^Version:.*/Version:        ${VERSION}/" heroic-games-launcher-bin.spec
+          sed -i "s/^Release:.*/Release:        1%{?dist}/" heroic-games-launcher-bin.spec
+          sed -i "/^%changelog/a * ${DATE} cesarsl <cesarsl@users.noreply.github.com> - ${VERSION}-1\n- Update to v${VERSION}\n" heroic-games-launcher-bin.spec
+
+      - name: Commit and push
+        if: steps.latest.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add heroic-games-launcher-bin.spec
+          git commit -m "chore: update to v${{ steps.latest.outputs.latest }}"
+          git push
+
+      - name: Trigger COPR webhook
+        if: steps.latest.outputs.changed == 'true' && secrets.COPR_WEBHOOK_URL != ''
+        env:
+          COPR_WEBHOOK_URL: ${{ secrets.COPR_WEBHOOK_URL }}
+        run: |
+          curl -fsSL -X POST "$COPR_WEBHOOK_URL"
