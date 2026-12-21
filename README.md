@@ -6,7 +6,12 @@ COPR packaging for [Heroic Games Launcher](https://github.com/Heroic-Games-Launc
 
 ```bash
 sudo dnf copr enable cesarsl/heroic-games-launcher
+
+# Stable
 sudo dnf install heroic-games-launcher-bin
+
+# Beta (pre-release)
+sudo dnf install heroic-games-launcher-beta-bin
 ```
 
 ## Updating
