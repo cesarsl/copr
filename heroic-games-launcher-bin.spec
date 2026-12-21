@@ -11,9 +11,10 @@ Summary:        Open source GOG, Epic Games, and Amazon Games launcher for Linux
 
 License:        GPL-3.0-only
 URL:            https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher
-ExclusiveArch:  x86_64
+ExclusiveArch:  x86_64 aarch64
 
 Source0:        %{url}/releases/download/v%{version}/Heroic-%{version}-linux-x86_64.rpm
+Source1:        %{url}/releases/download/v%{version}/Heroic-%{version}-linux-aarch64.rpm
 
 AutoReqProv:    no
 Provides:       heroic-games-launcher = %{version}-%{release}
@@ -52,10 +53,16 @@ This package repackages the official upstream release RPM.
 rm -rf %{name}-%{version}
 mkdir -p %{name}-%{version}
 cd %{name}-%{version}
+%ifarch x86_64
 rpm2cpio %{SOURCE0} | cpio -idmv
+%endif
+%ifarch aarch64
+rpm2cpio %{SOURCE1} | cpio -idmv
+%endif
 
 %install
 rm -rf %{buildroot}
+mkdir -p %{buildroot}
 cp -a %{name}-%{version}/* %{buildroot}/
 mkdir -p %{buildroot}%{_bindir}
 if [ -d %{buildroot}/opt/Heroic ] && [ ! -e %{buildroot}%{_bindir}/heroic ]; then
