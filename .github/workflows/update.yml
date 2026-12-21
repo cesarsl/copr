@@ -22,7 +22,7 @@ jobs:
         run: |
           TAG=$(curl -fsSL https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest | jq -r '.tag_name')
           VERSION="${TAG#v}"
-          CURRENT=$(awk '/^Version:/ {print $2}' heroic-games-launcher-bin.spec)
+          CURRENT=$(awk '/^Version:/ {print $2}' packages/heroic-games-launcher-bin/heroic-games-launcher-bin.spec)
           echo "latest=$VERSION" >> "$GITHUB_OUTPUT"
           if [ -n "$VERSION" ] && [ "$VERSION" != "null" ] && [ "$VERSION" != "$CURRENT" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -42,7 +42,7 @@ jobs:
           fi
           UPSTREAM_VERSION="${TAG#v}"
           RPM_VERSION="${UPSTREAM_VERSION//-/\~}"
-          CURRENT=$(awk '/^%global upstream_version/ {print $3}' heroic-games-launcher-beta-bin.spec)
+          CURRENT=$(awk '/^%global upstream_version/ {print $3}' packages/heroic-games-launcher-bin/heroic-games-launcher-beta-bin.spec)
           echo "upstream=$UPSTREAM_VERSION" >> "$GITHUB_OUTPUT"
           echo "rpm=$RPM_VERSION" >> "$GITHUB_OUTPUT"
           if [ "$UPSTREAM_VERSION" != "$CURRENT" ]; then
@@ -56,9 +56,9 @@ jobs:
         run: |
           VERSION="${{ steps.stable.outputs.latest }}"
           DATE=$(LC_ALL=C date "+%a %b %d %Y")
-          sed -i "s/^Version:.*/Version:        ${VERSION}/" heroic-games-launcher-bin.spec
-          sed -i "s/^Release:.*/Release:        1%{?dist}/" heroic-games-launcher-bin.spec
-          sed -i "/^%changelog/a * ${DATE} cesarsl <cesarsl@users.noreply.github.com> - ${VERSION}-1\n- Update to v${VERSION}\n" heroic-games-launcher-bin.spec
+          sed -i "s/^Version:.*/Version:        ${VERSION}/" packages/heroic-games-launcher-bin/heroic-games-launcher-bin.spec
+          sed -i "s/^Release:.*/Release:        1%{?dist}/" packages/heroic-games-launcher-bin/heroic-games-launcher-bin.spec
+          sed -i "/^%changelog/a * ${DATE} cesarsl <cesarsl@users.noreply.github.com> - ${VERSION}-1\n- Update to v${VERSION}\n" packages/heroic-games-launcher-bin/heroic-games-launcher-bin.spec
 
       - name: Update beta spec
         if: steps.beta.outputs.changed == 'true'
@@ -66,17 +66,17 @@ jobs:
           UPSTREAM="${{ steps.beta.outputs.upstream }}"
           RPM="${{ steps.beta.outputs.rpm }}"
           DATE=$(LC_ALL=C date "+%a %b %d %Y")
-          sed -i "s/^%global upstream_version.*/%global upstream_version ${UPSTREAM}/" heroic-games-launcher-beta-bin.spec
-          sed -i "s/^Version:.*/Version:        ${RPM}/" heroic-games-launcher-beta-bin.spec
-          sed -i "s/^Release:.*/Release:        1%{?dist}/" heroic-games-launcher-beta-bin.spec
-          sed -i "/^%changelog/a * ${DATE} cesarsl <cesarsl@users.noreply.github.com> - ${RPM}-1\n- Update to v${UPSTREAM}\n" heroic-games-launcher-beta-bin.spec
+          sed -i "s/^%global upstream_version.*/%global upstream_version ${UPSTREAM}/" packages/heroic-games-launcher-bin/heroic-games-launcher-beta-bin.spec
+          sed -i "s/^Version:.*/Version:        ${RPM}/" packages/heroic-games-launcher-bin/heroic-games-launcher-beta-bin.spec
+          sed -i "s/^Release:.*/Release:        1%{?dist}/" packages/heroic-games-launcher-bin/heroic-games-launcher-beta-bin.spec
+          sed -i "/^%changelog/a * ${DATE} cesarsl <cesarsl@users.noreply.github.com> - ${RPM}-1\n- Update to v${UPSTREAM}\n" packages/heroic-games-launcher-bin/heroic-games-launcher-beta-bin.spec
 
       - name: Commit and push
         if: steps.stable.outputs.changed == 'true' || steps.beta.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add heroic-games-launcher-bin.spec heroic-games-launcher-beta-bin.spec
+          git add packages/heroic-games-launcher-bin/heroic-games-launcher-bin.spec packages/heroic-games-launcher-bin/heroic-games-launcher-beta-bin.spec
           git commit -m "chore: update Heroic specs (stable=${{ steps.stable.outputs.latest }}, beta=${{ steps.beta.outputs.upstream }})"
           git push
 

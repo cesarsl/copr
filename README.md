@@ -1,19 +1,23 @@
-# heroic-games-launcher-bin
+# copr
 
-COPR packaging for [Heroic Games Launcher](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher), repackaging the official upstream release RPM.
+Fedora COPR packaging monorepo.
 
-## Install
+## Packages
 
-```bash
-sudo dnf copr enable cesarsl/heroic-games-launcher
+| Package | Description | Install |
+| --- | --- | --- |
+| [`heroic-games-launcher-bin`](packages/heroic-games-launcher-bin/) | Repackaging of official [Heroic Games Launcher](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher) release RPM (stable & beta) | `sudo dnf copr enable cesarsl/heroic-games-launcher && sudo dnf install heroic-games-launcher-bin` |
 
-# Stable
-sudo dnf install heroic-games-launcher-bin
+## Layout
 
-# Beta (pre-release)
-sudo dnf install heroic-games-launcher-beta-bin
+```text
+.
+├── .copr/Makefile              # Shared SRPM build Makefile for COPR
+├── .github/workflows/          # Automated version checks & webhook triggers
+└── packages/
+    └── <package-name>/         # Spec files and patches per package
 ```
 
 ## Updating
 
-A GitHub Actions workflow checks daily for new upstream releases, bumps `heroic-games-launcher-bin.spec`, and triggers a COPR webhook build (when `COPR_WEBHOOK_URL` is configured as a repository secret).
+GitHub Actions workflows check upstream releases daily, bump the corresponding `.spec` files, and trigger COPR webhook builds when configured via repository secrets.
