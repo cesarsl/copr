@@ -85,8 +85,14 @@ jobs:
         env:
           COPR_WEBHOOK_URL: ${{ secrets.COPR_WEBHOOK_URL }}
         run: |
-          if [ -n "$COPR_WEBHOOK_URL" ]; then
-            curl -fsSL -X POST "$COPR_WEBHOOK_URL"
-          else
+          if [ -z "$COPR_WEBHOOK_URL" ]; then
             echo "COPR_WEBHOOK_URL secret is not set; skipping webhook trigger."
+            exit 0
+          fi
+          BASE_URL="${COPR_WEBHOOK_URL%/}"
+          if [ "${{ steps.stable.outputs.changed }}" = "true" ]; then
+            curl -fsSL -X POST "${BASE_URL}/heroic-games-launcher-bin/"
+          fi
+          if [ "${{ steps.beta.outputs.changed }}" = "true" ]; then
+            curl -fsSL -X POST "${BASE_URL}/heroic-games-launcher-beta-bin/"
           fi
