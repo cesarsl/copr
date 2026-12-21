@@ -11,9 +11,9 @@ Summary:        Open source GOG, Epic Games, and Amazon Games launcher for Linux
 
 License:        GPL-3.0-only
 URL:            https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher
-ExclusiveArch:  x86_64 aarch64
+ExclusiveArch:  x86_64
 
-Source0:        %{url}/releases/download/v%{version}/Heroic-%{version}-linux-%{_arch}.rpm
+Source0:        %{url}/releases/download/v%{version}/Heroic-%{version}-linux-x86_64.rpm
 
 AutoReqProv:    no
 Provides:       heroic-games-launcher = %{version}-%{release}
